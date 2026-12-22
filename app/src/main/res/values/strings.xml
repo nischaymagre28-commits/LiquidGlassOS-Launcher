@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LiquidGlass OS</string>
+    <string name="dialer_name">Glass Dialer</string>
+    <string name="settings_name">Glass Settings</string>
+    <string name="lockscreen_name">Glass Lock Screen</string>
+    <string name="wallpaper_name">LiquidGlass Live Depth</string>
+    <string name="wallpaper_desc">Animated liquid glass depth wallpaper with matching clock theme for Pixel &amp; Realme</string>
+    <string name="dream_name">LiquidGlass Depth Clock</string>
+</resources>
