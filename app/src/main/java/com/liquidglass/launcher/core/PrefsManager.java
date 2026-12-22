@@ -80,6 +80,13 @@ public final class PrefsManager {
             "Pure Clear"
     };
 
+    public static final String[] ICON_FINISH_NAMES = {
+            "Colorful Prism",
+            "Neon Crystal",
+            "Clear Frost",
+            "Original + Prism Rim"
+    };
+
     public static final String[] ICON_ANIM_NAMES = {
             "Breathe Sheen",
             "Tilt Reflect",

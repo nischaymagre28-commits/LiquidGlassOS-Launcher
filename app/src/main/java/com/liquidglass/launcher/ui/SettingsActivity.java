@@ -232,8 +232,7 @@ public final class SettingsActivity extends Activity {
         });
 
         iconSec.addView(makeText("Icon Glass Finish", 12f, theme.textSecondary, true), mb(dp(6)));
-        String[] modes = { "Full Liquid Glass", "Clear Frost", "Original + Glass Rim" };
-        addChoiceWrap(iconSec, modes, prefs.getIconGlassMode(), theme, idx -> {
+        addChoiceWrap(iconSec, PrefsManager.ICON_FINISH_NAMES, prefs.getIconGlassMode(), theme, idx -> {
             prefs.setIconGlassMode(idx);
             changed();
         });

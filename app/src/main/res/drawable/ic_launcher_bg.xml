@@ -13,34 +13,48 @@
                 android:endX="108"
                 android:endY="108"
                 android:type="linear">
-                <item android:color="#FF0F2027" android:offset="0.0" />
-                <item android:color="#FF1E3C72" android:offset="0.5" />
-                <item android:color="#FF5A2D82" android:offset="1.0" />
+                <item android:color="#FF0E1B3D" android:offset="0.0" />
+                <item android:color="#FF311F6E" android:offset="0.5" />
+                <item android:color="#FF782268" android:offset="1.0" />
             </gradient>
         </aapt:attr>
     </path>
-    <!-- Soft aurora glow orb -->
-    <path android:pathData="M78,30m-32,0a32,32 0,1 1,64 0a32,32 0,1 1,-64 0">
+    <!-- Cyan aurora orb -->
+    <path android:pathData="M78,28m-34,0a34,34 0,1 1,68 0a34,34 0,1 1,-68 0">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:centerX="78"
-                android:centerY="30"
-                android:gradientRadius="32"
+                android:centerY="28"
+                android:gradientRadius="34"
                 android:type="radial">
-                <item android:color="#AA44F4FF" android:offset="0.0" />
-                <item android:color="#0044F4FF" android:offset="1.0" />
+                <item android:color="#DD2EF5FF" android:offset="0.0" />
+                <item android:color="#002EF5FF" android:offset="1.0" />
             </gradient>
         </aapt:attr>
     </path>
-    <path android:pathData="M28,82m-34,0a34,34 0,1 1,68 0a34,34 0,1 1,-68 0">
+    <!-- Pink rose orb -->
+    <path android:pathData="M28,80m-36,0a36,36 0,1 1,72 0a36,36 0,1 1,-72 0">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:centerX="28"
-                android:centerY="82"
-                android:gradientRadius="34"
+                android:centerY="80"
+                android:gradientRadius="36"
                 android:type="radial">
-                <item android:color="#99FF73B9" android:offset="0.0" />
-                <item android:color="#00FF73B9" android:offset="1.0" />
+                <item android:color="#CCFF57C8" android:offset="0.0" />
+                <item android:color="#00FF57C8" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Warm amber prism glow -->
+    <path android:pathData="M82,82m-28,0a28,28 0,1 1,56 0a28,28 0,1 1,-56 0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="82"
+                android:centerY="82"
+                android:gradientRadius="28"
+                android:type="radial">
+                <item android:color="#AAFFD166" android:offset="0.0" />
+                <item android:color="#00FFD166" android:offset="1.0" />
             </gradient>
         </aapt:attr>
     </path>

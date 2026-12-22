@@ -1,15 +1,15 @@
 # LiquidGlass OS Launcher (Universal Android APK)
 
-> **Download Signed APK (v1.0.0):** [LiquidGlassOS-Launcher.apk (Direct Download)](https://github.com/nischaymagre28-commits/LiquidGlassOS-Launcher/raw/main/releases/LiquidGlassOS-Launcher.apk) (90 KB • Android 8.0–16+ • Universal v2+v3 signed)
+> **Download Signed APK (v1.1.0):** [LiquidGlassOS-Launcher.apk (Direct Download)](https://github.com/nischaymagre28-commits/LiquidGlassOS-Launcher/raw/main/releases/LiquidGlassOS-Launcher.apk) (94 KB • Android 8.0–16+ • Universal v2+v3 signed)
 
 Transparent **Liquid Glass UI** Android launcher built for all Android phones (**Android 8.0 – Android 16+**), tuned specifically for both **Google Pixel 10a** (Ultra 120Hz Glass Mode) and **Realme C83** (Smooth Zero-Lag Mode).
 
 ## Features Included
 - **No App Drawer — Home Screen Only**: All installed apps live cleanly across paged Home Screen grids + a floating translucent Liquid Glass Dock.
-- **Liquid Glass Icons**: Every installed app icon is dynamically rendered as a translucent refracting glass icon with inner caustics, specular crescent highlight, soft shadow, and hairline border.
+- **Colorful Liquid Glass Icons (v1.1.0)**: Every installed app icon is dynamically rendered as a vibrant multi-color iridescent glass icon with dual caustic glow pools, rainbow prism rim border, glowing aura shadow, curved 3D glass dome sheen, and iridescent shimmer sweep.
   - **5 Icon Shapes**: Liquid Squircle, Crystal Circle, Rounded Prism, Water Pebble, Pure Clear
-  - **3 Glass Finishes**: Full Liquid Glass, Clear Frost, Original + Glass Rim
-  - **5 Live Icon Animations**: Breathe Sheen, Tilt Reflect, Floating Drop, Water Pulse, Static Smooth
+  - **4 Glass Finishes**: Colorful Prism (default), Neon Crystal, Clear Frost, Original + Prism Rim
+  - **5 Live Icon Animations**: Breathe Sheen (Rainbow Prism), Tilt Reflect (Chromatic), Floating Drop, Water Pulse, Static Smooth
 - **8 Liquid Glass UI Themes**: Clear Crystal, Frosted Ice, Smoked Obsidian, Aurora Rose, Ocean Sapphire, Sunset Amber, Emerald Mist, Neon Prism.
 - **8 Smooth Scroll/Page Transitions**: Water Drop Wave, Liquid Morph, Glass Parallax, Depth Zoom, Crystal Cube, Frosted Cylinder, Soft Fade, Card Flip.
 - **Water Drop Touch Ripples**: Interactive expanding caustic glass ripples on tap, swipe, and page transitions.

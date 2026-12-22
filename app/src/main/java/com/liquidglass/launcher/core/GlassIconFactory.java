@@ -32,6 +32,23 @@ public final class GlassIconFactory {
         this.context = context.getApplicationContext();
     }
 
+    public static final int MODE_COLORFUL_PRISM = 0;
+    public static final int MODE_NEON_CRYSTAL   = 1;
+    public static final int MODE_CLEAR_FROST    = 2;
+    public static final int MODE_ORIGINAL_RIM   = 3;
+
+    // Vivid fallback palette so even black/white/gray app icons become colorful liquid glass jewels
+    private static final int[] RAINBOW_FALLBACKS = {
+            0xFF42F5C5, // Aqua Mint
+            0xFF5CE1FF, // Crystal Cyan
+            0xFF7B8CFF, // Electric Periwinkle
+            0xFFC26EFF, // Prism Violet
+            0xFFFF6EC7, // Neon Rose
+            0xFFFF8F5C, // Coral Peach
+            0xFFFFD15C, // Liquid Amber
+            0xFF5EF28F  // Emerald Lime
+    };
+
     public Bitmap renderGlassIcon(Drawable source, String builtinKey,
                                   int sizePx, GlassTheme theme,
                                   int shape, int glassMode, int glassOpacity) {
@@ -49,155 +66,228 @@ public final class GlassIconFactory {
 
         Path clipPath = buildShapePath(body, shape);
 
-        // Extract source bitmap & dominant accent color
+        // Extract source bitmap & colorful iridescent hue trio
         Bitmap rawBmp = null;
-        int dominant = theme.accentColor;
+        int seedHash = (builtinKey != null) ? builtinKey.hashCode() : (source != null ? source.hashCode() : 17);
+        int fallback = RAINBOW_FALLBACKS[Math.abs(seedHash) % RAINBOW_FALLBACKS.length];
+        int dominant;
         if (builtinKey != null) {
             dominant = builtinAccent(builtinKey, theme);
         } else if (source != null) {
-            rawBmp = extractForegroundBitmap(source, bodySize, glassMode == 0);
-            dominant = extractDominantColor(rawBmp, theme.accentColor);
+            boolean preferFg = (glassMode == MODE_COLORFUL_PRISM || glassMode == MODE_NEON_CRYSTAL);
+            rawBmp = extractForegroundBitmap(source, bodySize, preferFg);
+            dominant = extractDominantColor(rawBmp, fallback);
+        } else {
+            dominant = fallback;
         }
 
-        // 1. Soft colored glass drop shadow
-        Paint shadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        shadowPaint.setColor(GlassTheme.withAlpha(GlassTheme.blend(0xFF000000, dominant, 0.28f), 78));
-        canvas.save();
-        canvas.translate(0f, outSize * 0.045f);
-        canvas.drawPath(buildShapePath(new RectF(left + 2f, top + 2f, right - 2f, bottom - 1f), shape), shadowPaint);
-        canvas.restore();
+        // Build a vibrant colorful 3-color jewel trio: (primary, analogous shifted, complementary prism)
+        float[] hsv = new float[3];
+        Color.colorToHSV(dominant, hsv);
+        hsv[1] = Math.max(0.68f, Math.min(0.96f, hsv[1] * 1.18f));
+        hsv[2] = Math.max(0.84f, Math.min(1.0f, hsv[2] * 1.12f));
+        int primary = Color.HSVToColor(hsv);
 
-        // 2. Clipped translucent Liquid Glass body
+        float[] hsv2 = new float[] { (hsv[0] + 46f) % 360f, Math.min(0.94f, hsv[1] + 0.05f), 0.98f };
+        int secondary = Color.HSVToColor(hsv2);
+
+        float[] hsv3 = new float[] { (hsv[0] + 305f) % 360f, Math.min(0.92f, hsv[1]), 1.0f };
+        int prismColor = Color.HSVToColor(hsv3);
+
+        // Explicit signature trios for built-in companion icons so they dazzle immediately
+        if (builtinKey != null) {
+            int[] bt = builtinColorTrio(builtinKey);
+            primary = bt[0];
+            secondary = bt[1];
+            prismColor = bt[2];
+        }
+
+        boolean isNeon = (glassMode == MODE_NEON_CRYSTAL);
+        boolean isFrost = (glassMode == MODE_CLEAR_FROST);
+        boolean isColorful = (glassMode == MODE_COLORFUL_PRISM || isNeon);
+
+        // 1. Soft colorful glowing drop shadow (ambient jewel aura behind glass)
+        Paint shadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        shadowPaint.setShader(new RadialGradient(
+                body.centerX(), body.centerY() + outSize * 0.05f,
+                bodySize * 0.56f,
+                GlassTheme.withAlpha(isNeon ? secondary : primary, isNeon ? 140 : 96),
+                Color.TRANSPARENT,
+                Shader.TileMode.CLAMP));
+        canvas.drawCircle(body.centerX(), body.centerY() + outSize * 0.05f, bodySize * 0.56f, shadowPaint);
+
+        // 2. Clipped translucent Colorful Liquid Glass body
         canvas.save();
         canvas.clipPath(clipPath);
 
-        // Base frosted translucent glass backing
-        float opFactor = Math.max(0.18f, Math.min(1.0f, glassOpacity / 60f));
-        int topFillAlpha = glassMode == 1 ? Math.round(52 * opFactor) : Math.round(88 * opFactor);
-        int botFillAlpha = glassMode == 1 ? Math.round(22 * opFactor) : Math.round(48 * opFactor);
+        float opFactor = Math.max(0.22f, Math.min(1.1f, glassOpacity / 54f));
+        int baseAlpha;
+        if (isFrost) {
+            baseAlpha = Math.round(52 * opFactor);
+        } else if (isNeon) {
+            baseAlpha = Math.round(128 * opFactor);
+        } else if (glassMode == MODE_ORIGINAL_RIM) {
+            baseAlpha = Math.round(76 * opFactor);
+        } else {
+            baseAlpha = Math.round(104 * opFactor);
+        }
 
-        int tintA = GlassTheme.blend(theme.surfaceTint, dominant, 0.35f);
-        int tintB = GlassTheme.blend(theme.rimBottomColor, dominant, 0.45f);
-
+        // Multi-color diagonal liquid jewel base gradient
         Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         bgPaint.setShader(new LinearGradient(
                 left, top, right, bottom,
                 new int[] {
-                        GlassTheme.withAlpha(0xFFFFFFFF, Math.min(145, Math.round(topFillAlpha * 0.9f))),
-                        GlassTheme.withAlpha(tintA, topFillAlpha),
-                        GlassTheme.withAlpha(tintB, botFillAlpha)
+                        GlassTheme.withAlpha(GlassTheme.blend(prismColor, 0xFFFFFFFF, 0.36f), Math.min(195, Math.round(baseAlpha * 1.18f))),
+                        GlassTheme.withAlpha(GlassTheme.blend(primary, theme.surfaceTint, isFrost ? 0.55f : 0.16f), Math.min(185, baseAlpha)),
+                        GlassTheme.withAlpha(secondary, Math.max(26, Math.round(baseAlpha * (isNeon ? 1.12f : 0.85f))))
                 },
-                new float[] { 0f, 0.42f, 1f },
+                new float[] { 0f, 0.48f, 1f },
                 Shader.TileMode.CLAMP));
         canvas.drawRect(body, bgPaint);
 
-        // Soft internal caustic glow at bottom center (liquid glass thickness illusion)
+        // Internal colorful caustic pool — bottom right glow
         Paint causticPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         causticPaint.setShader(new RadialGradient(
-                body.centerX(), bottom - bodySize * 0.14f,
-                bodySize * 0.62f,
-                GlassTheme.withAlpha(GlassTheme.blend(0xFFFFFFFF, dominant, 0.65f), glassMode == 1 ? 75 : 108),
+                right - bodySize * 0.24f, bottom - bodySize * 0.14f,
+                bodySize * 0.68f,
+                GlassTheme.withAlpha(secondary, isFrost ? 64 : (isNeon ? 168 : 132)),
                 Color.TRANSPARENT,
                 Shader.TileMode.CLAMP));
         canvas.drawRect(body, causticPaint);
 
-        // 3. Draw actual app glyph or custom Liquid Glass builtin glyph
+        // Secondary internal chromatic aura — top left prism splash
+        causticPaint.setShader(new RadialGradient(
+                left + bodySize * 0.26f, top + bodySize * 0.24f,
+                bodySize * 0.56f,
+                GlassTheme.withAlpha(prismColor, isFrost ? 58 : (isNeon ? 136 : 98)),
+                Color.TRANSPARENT,
+                Shader.TileMode.CLAMP));
+        canvas.drawRect(body, causticPaint);
+        causticPaint.setShader(null);
+
+        // 3. Draw actual app glyph or multi-color Liquid Glass builtin glyph
         if (builtinKey != null) {
-            drawBuiltinGlyph(canvas, body, builtinKey, dominant, theme);
+            drawBuiltinGlyph(canvas, body, builtinKey, primary, secondary, prismColor);
         } else if (rawBmp != null) {
-            drawRefractedAppIcon(canvas, body, rawBmp, theme, glassMode, opFactor);
+            drawRefractedAppIcon(canvas, body, rawBmp, primary, secondary, theme, glassMode, opFactor);
         }
 
-        // 4. Curved specular top sheen (classic liquid glass dome highlight)
+        // 4. Curved specular top glass dome sheen (3D liquid glass lens)
         Paint sheenPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         Path sheenPath = new Path();
         sheenPath.addOval(
                 left - bodySize * 0.12f,
                 top - bodySize * 0.34f,
                 right + bodySize * 0.12f,
-                top + bodySize * 0.48f,
+                top + bodySize * 0.49f,
                 Path.Direction.CW);
         sheenPaint.setShader(new LinearGradient(
                 body.centerX(), top,
-                body.centerX(), top + bodySize * 0.46f,
-                GlassTheme.withAlpha(0xFFFFFFFF, glassMode == 1 ? 150 : 122),
-                0x05FFFFFF,
+                body.centerX(), top + bodySize * 0.47f,
+                new int[] {
+                        GlassTheme.withAlpha(0xFFFFFFFF, isFrost ? 162 : 146),
+                        GlassTheme.withAlpha(prismColor, isColorful ? 48 : 18),
+                        0x00FFFFFF
+                },
+                new float[] { 0f, 0.52f, 1f },
                 Shader.TileMode.CLAMP));
         canvas.drawPath(sheenPath, sheenPaint);
 
-        // 5. Bottom internal rim glow
-        Paint bottomRim = new Paint(Paint.ANTI_ALIAS_FLAG);
-        bottomRim.setStyle(Paint.Style.STROKE);
-        bottomRim.setStrokeWidth(Math.max(2f, outSize * 0.032f));
-        bottomRim.setShader(new LinearGradient(
+        // 5. Iridescent internal edge refraction stroke
+        Paint innerRim = new Paint(Paint.ANTI_ALIAS_FLAG);
+        innerRim.setStyle(Paint.Style.STROKE);
+        innerRim.setStrokeWidth(Math.max(2.4f, outSize * 0.042f));
+        innerRim.setShader(new LinearGradient(
                 left, bottom,
                 right, top,
                 new int[] {
-                        GlassTheme.withAlpha(0xFFFFFFFF, 165),
-                        GlassTheme.withAlpha(dominant, 80),
-                        GlassTheme.withAlpha(0xFFFFFFFF, 130)
+                        GlassTheme.withAlpha(secondary, isNeon ? 200 : 145),
+                        GlassTheme.withAlpha(0xFFFFFFFF, 120),
+                        GlassTheme.withAlpha(prismColor, isNeon ? 195 : 140),
+                        GlassTheme.withAlpha(0xFFFFFFFF, 165)
                 },
-                new float[] { 0f, 0.5f, 1f },
+                new float[] { 0f, 0.35f, 0.7f, 1f },
                 Shader.TileMode.CLAMP));
-        canvas.drawPath(clipPath, bottomRim);
+        canvas.drawPath(clipPath, innerRim);
+
+        // Tiny lower-right refracted glass light dot (water drop bounce light)
+        Paint bounce = new Paint(Paint.ANTI_ALIAS_FLAG);
+        bounce.setShader(new RadialGradient(
+                right - bodySize * 0.22f, bottom - bodySize * 0.16f,
+                bodySize * 0.22f,
+                GlassTheme.withAlpha(0xFFFFFFFF, isColorful ? 132 : 90),
+                Color.TRANSPARENT,
+                Shader.TileMode.CLAMP));
+        canvas.drawCircle(right - bodySize * 0.22f, bottom - bodySize * 0.16f, bodySize * 0.22f, bounce);
 
         canvas.restore();
 
-        // 6. Crisp outer specular hairline border
+        // 6. Crisp outer rainbow-prism specular hairline border
         Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         borderPaint.setStyle(Paint.Style.STROKE);
-        borderPaint.setStrokeWidth(Math.max(1.5f, outSize * 0.018f));
+        borderPaint.setStrokeWidth(Math.max(1.8f, outSize * (isNeon ? 0.028f : 0.022f)));
         borderPaint.setShader(new LinearGradient(
                 left, top, right, bottom,
                 new int[] {
-                        GlassTheme.withAlpha(theme.rimTopColor, 235),
-                        GlassTheme.withAlpha(0xFFFFFFFF, 60),
-                        GlassTheme.withAlpha(GlassTheme.blend(theme.rimBottomColor, dominant, 0.4f), 200)
+                        GlassTheme.withAlpha(0xFFFFFFFF, 245),
+                        GlassTheme.withAlpha(0xFF75F6FF, isColorful ? 225 : 150),
+                        GlassTheme.withAlpha(prismColor, isNeon ? 240 : 195),
+                        GlassTheme.withAlpha(0xFFFFD885, isColorful ? 185 : 110),
+                        GlassTheme.withAlpha(secondary, 230)
                 },
-                new float[] { 0f, 0.48f, 1f },
+                new float[] { 0f, 0.25f, 0.52f, 0.78f, 1f },
                 Shader.TileMode.CLAMP));
         canvas.drawPath(clipPath, borderPaint);
 
-        // 7. Tiny glistening glass bubble glint top-left
+        // 7. Sparkling star glint at top-left edge
         Paint glint = new Paint(Paint.ANTI_ALIAS_FLAG);
         glint.setShader(new RadialGradient(
-                left + bodySize * 0.24f, top + bodySize * 0.20f,
-                bodySize * 0.16f,
-                0xC8FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
-        canvas.drawCircle(left + bodySize * 0.24f, top + bodySize * 0.20f, bodySize * 0.16f, glint);
+                left + bodySize * 0.23f, top + bodySize * 0.19f,
+                bodySize * 0.17f,
+                0xE6FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
+        canvas.drawCircle(left + bodySize * 0.23f, top + bodySize * 0.19f, bodySize * 0.17f, glint);
 
         return result;
     }
 
     private void drawRefractedAppIcon(Canvas canvas, RectF body, Bitmap rawBmp,
+                                      int primary, int secondary,
                                       GlassTheme theme, int glassMode, float opFactor) {
-        float padPct = glassMode == 2 ? 0.0f : 0.10f;
+        float padPct = (glassMode == MODE_ORIGINAL_RIM) ? 0.02f : 0.09f;
         float inset = body.width() * padPct;
         RectF dst = new RectF(body.left + inset, body.top + inset, body.right - inset, body.bottom - inset);
 
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-        if (glassMode == 1) {
-            // Pure Clear Frost: semi-transparent dreamy crystal monochrome-tinted icon
-            p.setAlpha(185);
-            ColorMatrix cm = new ColorMatrix();
-            cm.setSaturation(0.55f);
+        ColorMatrix cm = new ColorMatrix();
+        if (glassMode == MODE_CLEAR_FROST) {
+            p.setAlpha(182);
+            cm.setSaturation(0.75f);
             p.setColorFilter(new ColorMatrixColorFilter(cm));
-        } else if (glassMode == 0) {
-            // Full Liquid Glass: translucent vibrant glass refraction
-            p.setAlpha(Math.round(215 - Math.min(45, opFactor * 22)));
-            ColorMatrix cm = new ColorMatrix();
-            cm.setSaturation(1.12f);
+        } else if (glassMode == MODE_NEON_CRYSTAL) {
+            p.setAlpha(224);
+            cm.setSaturation(1.38f);
+            p.setColorFilter(new ColorMatrixColorFilter(cm));
+        } else if (glassMode == MODE_ORIGINAL_RIM) {
+            p.setAlpha(246);
+            cm.setSaturation(1.10f);
             p.setColorFilter(new ColorMatrixColorFilter(cm));
         } else {
-            // Original + Glass Rim
-            p.setAlpha(242);
+            // Colorful Prism default: vivid translucent icon shining through rainbow glass
+            p.setAlpha(Math.round(220 - Math.min(34, opFactor * 16)));
+            cm.setSaturation(1.26f);
+            p.setColorFilter(new ColorMatrixColorFilter(cm));
         }
         canvas.drawBitmap(rawBmp, null, dst, p);
 
-        // Subtle glass glaze tint across glyph
-        if (glassMode != 2 && theme.iconTintStrength > 0) {
+        // Translucent colorful prism glaze over the icon so everything unifies seamlessly
+        if (glassMode != MODE_ORIGINAL_RIM) {
             Paint glaze = new Paint(Paint.ANTI_ALIAS_FLAG);
-            glaze.setColor(GlassTheme.withAlpha(theme.iconTint, Math.round(theme.iconTintStrength * 1.15f)));
+            int glazeAlpha = (glassMode == MODE_NEON_CRYSTAL) ? 56 : (glassMode == MODE_CLEAR_FROST ? 36 : 42);
+            glaze.setShader(new LinearGradient(
+                    body.left, body.top, body.right, body.bottom,
+                    GlassTheme.withAlpha(primary, glazeAlpha),
+                    GlassTheme.withAlpha(secondary, Math.round(glazeAlpha * 0.85f)),
+                    Shader.TileMode.CLAMP));
             canvas.drawRect(body, glaze);
         }
     }
@@ -212,7 +302,7 @@ public final class GlassIconFactory {
                 Drawable fg = aid.getForeground();
                 if (bg != null) {
                     bg.setBounds(0, 0, size, size);
-                    bg.setAlpha(128); // translucent liquid background!
+                    bg.setAlpha(110); // even more transparent so colorful liquid glass shines through!
                     bg.draw(c);
                     bg.setAlpha(255);
                 }
@@ -239,9 +329,9 @@ public final class GlassIconFactory {
         for (int y = step; y < h - step; y += step) {
             for (int x = step; x < w - step; x += step) {
                 int px = bmp.getPixel(x, y);
-                if (Color.alpha(px) < 160) continue;
+                if (Color.alpha(px) < 150) continue;
                 Color.colorToHSV(px, hsv);
-                if (hsv[1] < 0.18f || hsv[2] < 0.18f) continue;
+                if (hsv[1] < 0.24f || hsv[2] < 0.22f) continue;
                 r += Color.red(px);
                 g += Color.green(px);
                 b += Color.blue(px);
@@ -254,33 +344,57 @@ public final class GlassIconFactory {
 
     private int builtinAccent(String key, GlassTheme theme) {
         switch (key) {
-            case AppInfo.BUILTIN_DIALER:   return 0xFF42F59B;
-            case AppInfo.BUILTIN_SETTINGS: return 0xFF6EC8FF;
-            case AppInfo.BUILTIN_LOCK:     return 0xFFB088FF;
-            case AppInfo.BUILTIN_PANEL:    return 0xFF5CEBFF;
+            case AppInfo.BUILTIN_DIALER:   return 0xFF28F59C;
+            case AppInfo.BUILTIN_SETTINGS: return 0xFF4CD3FF;
+            case AppInfo.BUILTIN_LOCK:     return 0xFFFF68C8;
+            case AppInfo.BUILTIN_PANEL:    return 0xFF6B8AFF;
             default: return theme.accentColor;
         }
     }
 
-    private void drawBuiltinGlyph(Canvas canvas, RectF body, String key, int accent, GlassTheme theme) {
+    private int[] builtinColorTrio(String key) {
+        switch (key) {
+            case AppInfo.BUILTIN_DIALER:
+                return new int[] { 0xFF1EE89A, 0xFF24D6FF, 0xFFB8FF5C }; // Emerald → Cyan → Lime
+            case AppInfo.BUILTIN_PANEL:
+                return new int[] { 0xFF45C6FF, 0xFF7B6CFF, 0xFFFF72D2 }; // Cyan → Indigo → Rose
+            case AppInfo.BUILTIN_SETTINGS:
+                return new int[] { 0xFF3FA8FF, 0xFF2EE8DF, 0xFFB892FF }; // Sapphire → Aqua → Lavender
+            case AppInfo.BUILTIN_LOCK:
+            default:
+                return new int[] { 0xFFFF59B8, 0xFF9C5BFF, 0xFF5CE8FF }; // Magenta → Violet → Aqua
+        }
+    }
+
+    private void drawBuiltinGlyph(Canvas canvas, RectF body, String key,
+                                  int primary, int secondary, int prism) {
         float cx = body.centerX();
         float cy = body.centerY();
         float r = body.width() * 0.28f;
 
+        // Luminous multi-color crystal inner orb behind every symbol
+        Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        fill.setShader(new RadialGradient(
+                cx - r * 0.25f, cy - r * 0.25f, body.width() * 0.44f,
+                new int[] {
+                        GlassTheme.withAlpha(0xFFFFFFFF, 145),
+                        GlassTheme.withAlpha(primary, 165),
+                        GlassTheme.withAlpha(secondary, 105)
+                },
+                new float[] { 0f, 0.52f, 1f },
+                Shader.TileMode.CLAMP));
+        canvas.drawCircle(cx, cy, body.width() * 0.37f, fill);
+
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setColor(0xF5FFFFFF);
+        p.setColor(0xFAFFFFFF);
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeCap(Paint.Cap.ROUND);
         p.setStrokeJoin(Paint.Join.ROUND);
         p.setStrokeWidth(Math.max(3f, body.width() * 0.068f));
-
-        Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-        fill.setColor(GlassTheme.withAlpha(accent, 110));
-        canvas.drawCircle(cx, cy, body.width() * 0.36f, fill);
+        p.setShadowLayer(body.width() * 0.08f, 0f, body.width() * 0.02f, GlassTheme.withAlpha(prism, 140));
 
         switch (key) {
             case AppInfo.BUILTIN_DIALER: {
-                // Sleek handset glass icon
                 Path phone = new Path();
                 phone.moveTo(cx - r * 0.65f, cy - r * 0.55f);
                 phone.quadTo(cx - r * 0.85f, cy - r * 0.1f, cx - r * 0.25f, cy + r * 0.45f);
@@ -296,7 +410,6 @@ public final class GlassIconFactory {
                 break;
             }
             case AppInfo.BUILTIN_SETTINGS: {
-                // Precision glass gear / sliders icon
                 int teeth = 8;
                 float outer = r * 1.05f;
                 float inner = r * 0.78f;
@@ -314,22 +427,22 @@ public final class GlassIconFactory {
                 break;
             }
             case AppInfo.BUILTIN_LOCK: {
-                // Liquid glass padlock
                 RectF shackle = new RectF(cx - r * 0.46f, cy - r * 0.92f, cx + r * 0.46f, cy - r * 0.02f);
                 canvas.drawArc(shackle, 180f, 180f, false, p);
                 RectF lockBody = new RectF(cx - r * 0.7f, cy - r * 0.16f, cx + r * 0.7f, cy + r * 0.85f);
                 Paint lockFill = new Paint(Paint.ANTI_ALIAS_FLAG);
-                lockFill.setColor(0xEEFFFFFF);
+                lockFill.setShader(new LinearGradient(
+                        lockBody.left, lockBody.top, lockBody.right, lockBody.bottom,
+                        0xFFFFFFFF, GlassTheme.blend(prism, 0xFFFFFFFF, 0.58f), Shader.TileMode.CLAMP));
                 canvas.drawRoundRect(lockBody, r * 0.24f, r * 0.24f, lockFill);
                 Paint hole = new Paint(Paint.ANTI_ALIAS_FLAG);
-                hole.setColor(GlassTheme.blend(accent, 0xFF0A1424, 0.55f));
-                canvas.drawCircle(cx, cy + r * 0.30f, r * 0.16f, hole);
+                hole.setColor(GlassTheme.blend(secondary, 0xFF1A0D32, 0.38f));
+                canvas.drawCircle(cx, cy + r * 0.30f, r * 0.17f, hole);
                 break;
             }
             case AppInfo.BUILTIN_PANEL: {
-                // Control Center toggle pills
-                float pw = r * 1.45f;
-                float ph = r * 0.56f;
+                float pw = r * 1.48f;
+                float ph = r * 0.58f;
                 RectF topPill = new RectF(cx - pw / 2f, cy - r * 0.68f, cx + pw / 2f, cy - r * 0.68f + ph);
                 RectF botPill = new RectF(cx - pw / 2f, cy + r * 0.14f, cx + pw / 2f, cy + r * 0.14f + ph);
                 p.setStrokeWidth(Math.max(2.5f, body.width() * 0.052f));
@@ -337,8 +450,9 @@ public final class GlassIconFactory {
                 canvas.drawRoundRect(botPill, ph / 2f, ph / 2f, p);
                 Paint knob = new Paint(Paint.ANTI_ALIAS_FLAG);
                 knob.setColor(0xFFFFFFFF);
-                canvas.drawCircle(topPill.right - ph / 2f, topPill.centerY(), ph * 0.32f, knob);
-                canvas.drawCircle(botPill.left + ph / 2f, botPill.centerY(), ph * 0.32f, knob);
+                canvas.drawCircle(topPill.right - ph / 2f, topPill.centerY(), ph * 0.33f, knob);
+                knob.setColor(GlassTheme.blend(prism, 0xFFFFFFFF, 0.4f));
+                canvas.drawCircle(botPill.left + ph / 2f, botPill.centerY(), ph * 0.33f, knob);
                 break;
             }
         }

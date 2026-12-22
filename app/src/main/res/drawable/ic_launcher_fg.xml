@@ -5,10 +5,10 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Frosted liquid glass rounded square -->
+    <!-- Colorful frosted liquid glass rounded square -->
     <path
         android:pathData="M34,24 L74,24 Q84,24 84,34 L84,74 Q84,84 74,84 L34,84 Q24,84 24,74 L24,34 Q24,24 34,24 Z"
-        android:strokeWidth="2.4">
+        android:strokeWidth="2.8">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:startX="24"
@@ -16,9 +16,10 @@
                 android:endX="84"
                 android:endY="84"
                 android:type="linear">
-                <item android:color="#80FFFFFF" android:offset="0.0" />
-                <item android:color="#24FFFFFF" android:offset="0.55" />
-                <item android:color="#5590F7FF" android:offset="1.0" />
+                <item android:color="#A8FFFFFF" android:offset="0.0" />
+                <item android:color="#6640F2FF" android:offset="0.38" />
+                <item android:color="#77A870FF" android:offset="0.72" />
+                <item android:color="#88FF6BC8" android:offset="1.0" />
             </gradient>
         </aapt:attr>
         <aapt:attr name="android:strokeColor">
@@ -29,31 +30,33 @@
                 android:endY="84"
                 android:type="linear">
                 <item android:color="#FFFFFFFF" android:offset="0.0" />
-                <item android:color="#55FFFFFF" android:offset="0.5" />
-                <item android:color="#CC80F0FF" android:offset="1.0" />
+                <item android:color="#EE70F6FF" android:offset="0.35" />
+                <item android:color="#EEFFD875" android:offset="0.7" />
+                <item android:color="#EEFF6EC7" android:offset="1.0" />
             </gradient>
         </aapt:attr>
     </path>
-    <!-- Water drop prism center -->
+    <!-- Colorful water drop prism center -->
     <path
         android:pathData="M54,35 C54,35 38,53 38,63 C38,71.8 45.2,78 54,78 C62.8,78 70,71.8 70,63 C70,53 54,35 54,35 Z"
-        android:strokeWidth="1.6"
-        android:strokeColor="#EEFFFFFF">
+        android:strokeWidth="1.9"
+        android:strokeColor="#F5FFFFFF">
         <aapt:attr name="android:fillColor">
             <gradient
-                android:startX="40"
-                android:startY="38"
-                android:endX="68"
-                android:endY="76"
+                android:startX="38"
+                android:startY="36"
+                android:endX="70"
+                android:endY="78"
                 android:type="linear">
-                <item android:color="#CCFFFFFF" android:offset="0.0" />
-                <item android:color="#5560EFFF" android:offset="0.55" />
-                <item android:color="#99C878FF" android:offset="1.0" />
+                <item android:color="#EEFFFFFF" android:offset="0.0" />
+                <item android:color="#AA3CEEFF" android:offset="0.38" />
+                <item android:color="#AAFF6FD2" android:offset="0.75" />
+                <item android:color="#CCFFE066" android:offset="1.0" />
             </gradient>
         </aapt:attr>
     </path>
     <!-- Specular crescent highlight -->
     <path
         android:pathData="M45,60 C45,54 50,47 52,43 C49,49 48,55 49,61 C49.5,64 47.5,66 46,64 C45.2,63 45,61.5 45,60 Z"
-        android:fillColor="#DDFFFFFF" />
+        android:fillColor="#EEFFFFFF" />
 </vector>

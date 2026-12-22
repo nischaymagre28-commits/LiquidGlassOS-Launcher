@@ -169,11 +169,17 @@ public final class GlassIconView extends LinearLayout {
             if (mode == PrefsManager.ICON_ANIM_BREATHE && shimmerProgress >= 0f && shimmerProgress <= 1f) {
                 canvas.save();
                 canvas.clipPath(clip);
-                float sx = -body.width() * 0.5f + shimmerProgress * body.width() * 2.0f;
+                float sx = -body.width() * 0.55f + shimmerProgress * body.width() * 2.1f;
                 sheenPaint.setShader(new LinearGradient(
-                        sx, body.top, sx + body.width() * 0.55f, body.bottom,
-                        new int[] { Color.TRANSPARENT, 0x52FFFFFF, Color.TRANSPARENT },
-                        new float[] { 0f, 0.5f, 1f },
+                        sx, body.top, sx + body.width() * 0.62f, body.bottom,
+                        new int[] {
+                                Color.TRANSPARENT,
+                                0x4460F2FF,
+                                0x62FFFFFF,
+                                0x44FF7CE6,
+                                Color.TRANSPARENT
+                        },
+                        new float[] { 0f, 0.28f, 0.5f, 0.72f, 1f },
                         Shader.TileMode.CLAMP));
                 canvas.drawRect(body, sheenPaint);
                 sheenPaint.setShader(null);
@@ -184,10 +190,10 @@ public final class GlassIconView extends LinearLayout {
                 float cx = body.centerX() + tiltX * body.width() * 0.45f;
                 float cy = body.centerY() + tiltY * body.height() * 0.45f;
                 sheenPaint.setShader(new LinearGradient(
-                        cx - body.width() * 0.5f, cy - body.height() * 0.5f,
-                        cx + body.width() * 0.5f, cy + body.height() * 0.5f,
-                        new int[] { 0x44FFFFFF, Color.TRANSPARENT, 0x26000000 },
-                        new float[] { 0f, 0.55f, 1f },
+                        cx - body.width() * 0.55f, cy - body.height() * 0.55f,
+                        cx + body.width() * 0.55f, cy + body.height() * 0.55f,
+                        new int[] { 0x4876F6FF, 0x33FFFFFF, Color.TRANSPARENT, 0x36FF80E2 },
+                        new float[] { 0f, 0.28f, 0.62f, 1f },
                         Shader.TileMode.CLAMP));
                 canvas.drawRect(body, sheenPaint);
                 sheenPaint.setShader(null);
