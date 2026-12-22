@@ -1,6 +1,6 @@
 # LiquidGlass OS Launcher (Universal Android APK)
 
-> **Download Signed APK (v1.0.0):** [LiquidGlassOS-Launcher.apk](https://github.com/nischaymagre28-commits/LiquidGlassOS-Launcher/releases/latest) (90 KB • Android 8.0–16+ • Universal v2+v3 signed)
+> **Download Signed APK (v1.0.0):** [LiquidGlassOS-Launcher.apk (Direct Download)](https://github.com/nischaymagre28-commits/LiquidGlassOS-Launcher/raw/main/releases/LiquidGlassOS-Launcher.apk) (90 KB • Android 8.0–16+ • Universal v2+v3 signed)
 
 Transparent **Liquid Glass UI** Android launcher built for all Android phones (**Android 8.0 – Android 16+**), tuned specifically for both **Google Pixel 10a** (Ultra 120Hz Glass Mode) and **Realme C83** (Smooth Zero-Lag Mode).
 

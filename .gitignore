@@ -2,5 +2,5 @@ build/
 *.jks
 *.keystore
 *.idsig
-*.apk
+/LiquidGlassOS-Launcher.apk
 .DS_Store
